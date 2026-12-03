@@ -127,6 +127,40 @@ Deploy the complete `dist/` to a static hosting service, keeping the multi-page 
 
 The build also generates `/source/verse-studio-source.zip` and the licenses, dependency versions, and source links under `/legal/`. The About window and license pages provide access. The source package uses an allowlist covering current app source, build scripts, tests, lockfiles, manifests, and the resources listed by the upstream manifest, with a SHA-256 manifest attached; it excludes Git history, install directories, private configuration, user assets, and browser data. If the source changes during the build, the build fails.
 
+### Optional promotion on Cloudflare Pages
+
+The Studio header can display a banner immediately before the language picker. Selecting it pauses the editor preview and opens a video with synchronized LRC captions. Video and lyrics load only when the viewer opens the banner. The banner requires valid media and the JSON boolean `"enabled": true`. An empty variable, an omitted flag, or any other flag value hides it.
+
+1. Deploy from the repository root with Cloudflare Pages Git integration (build command `npm run build`, output directory `dist`) or run `npx wrangler pages deploy dist` from the root after building. These methods include the Pages Function in `functions/api/`. Uploading only the static files uses the empty default.
+2. In your Pages project, open **Settings → Variables and Secrets**, select **Production** or **Preview**, and add a text variable named `MV_PROMOTION`. Supply the project name, banner image, video file and UTF-8 LRC file. Use public HTTPS URLs or same-site paths starting with a single slash. Set `url` to show a primary action below the video. The optional `ctaLabel` overrides the localized “Visit project” button text.
+
+   ```json
+   {
+     "enabled": true,
+     "name": "Your project",
+     "imageUrl": "/media/banner.webp",
+     "videoUrl": "/media/promo.mp4",
+     "lrcUrl": "/media/promo.lrc",
+     "url": "https://example.com/",
+     "ctaLabel": "Try the studio",
+     "description": "A short description."
+   }
+   ```
+
+   Set `lyricStyle` to a Studio template ID to enable its animation (for example `folia-classic` or `folia-tilt`). Enhanced LRC supplies word timings; standard LRC uses line timings. Omitting the field uses the plain caption bar. Native video fullscreen uses system captions.
+
+   A wide banner (about 4:1) fits the header. Use a direct playable video URL and LRC lines such as `[00:02.40]First line`. For an LRC hosted on another origin, enable CORS for the Studio origin on that file.
+
+3. Save and redeploy the selected environment to apply the binding. The Function reads the variable at request time, so you can reuse the same frontend build. Open `/api/promotion.json` on that deployment to verify the result. To pause the promotion, set `enabled` to `false` and redeploy. Keep the remaining fields to reactivate the same campaign later. The endpoint then returns `null`.
+
+#### Preview a promotion from another admin site
+
+Set the Pages build variable `MV_PREVIEW_PARENT_ORIGIN` to the admin site's exact HTTPS origin (for example `https://admin.example.com`) and rebuild. The generated frame policy covers the preview page and its nested animation frame. With the variable empty, both pages allow same-origin embedding only. The admin can preview drafts while `MV_PROMOTION` is empty.
+
+Embed `/promotion-preview.html?parentOrigin=<encoded admin origin>` from the target Studio deployment. Register the parent message listener before mounting the iframe. Accept events only from the Studio origin and the preview iframe window. The preview sends `{type: "mv:ready", styles: [{id, name, english}, ...]}` with the available animations. Add a plain-caption choice that omits `lyricStyle`.
+
+On ready and after each edit, send `{type: "mv:preview", promotion: draft}` to the iframe with the exact Studio origin as the target. Click its banner to preview the real video dialog. Keep the iframe mounted when switching styles to retain the playhead. Include the boolean `enabled` in the draft and in the copied JSON. Turning it off hides the banner and closes an open preview while preserving the form fields. Use public absolute HTTPS media URLs for cross-site drafts. Previewing a draft does not change the deployment variable.
+
 Run before releasing:
 
 ```bash

@@ -35,8 +35,19 @@ const CustomMediaBackground = React.lazy(() => import('../background/CustomMedia
 // A fixed-size iframe gives original window-relative layouts their own real viewport.
 class Boundary extends Component<{ children: React.ReactNode; errorLabel:string }, { error: string }> {
   state = { error: '' }; static getDerivedStateFromError(e: Error) { return { error: e.message }; }
+  componentDidCatch() {
+    if (lyricsOnly) parent.postMessage({ type: 'verse:lyrics-failed' }, location.origin);
+  }
   render() { return this.state.error ? <div className="folia-failure">{this.props.errorLabel}: {this.state.error}</div> : this.props.children; }
 }
+const lyricsOnly = new URLSearchParams(location.search).has('lyrics-only');
+if (lyricsOnly) document.body.classList.add('folia-transparent-export');
+
+function LyricsReady() {
+  useEffect(() => { parent.postMessage({ type: 'verse:lyrics-ready' }, location.origin); }, []);
+  return null;
+}
+
 function FoliaHost() {
   const { t } = useTranslation();
   const [project, setProject] = useState<Project | null>(null), [index, setIndex] = useState(-1), [paused, setPaused] = useState(true), [epoch, setEpoch] = useState(0), [artwork, setArtwork] = useState<{ coverUrl: string | null; portraitUrl: string | null; customBackgroundUrl: string | null }>({ coverUrl: null, portraitUrl: null, customBackgroundUrl: null });
@@ -238,7 +249,7 @@ function FoliaHost() {
     temperaTuning={temperaTuning}
     lumiereTuning={lumiereTuning}
     onLyricLineSeek={lyricTime => parent.postMessage({ type: 'verse:seek', time: lyricTime + project.offset }, location.origin)}/>;
-  return <Boundary errorLabel={t('folia.loadFailed')} key={project.template}><Suspense fallback={<div className="folia-loading">{t('folia.loading')}</div>}><div className="relative h-full w-full overflow-hidden">{project.background === 'custom' ? <div data-capture-background style={{ display: 'contents' }}><CustomMediaBackground url={artwork.customBackgroundUrl} mimeType={project.customBackgroundMimeType} mediaType={project.customBackgroundType} currentTime={time} paused={paused} theme={theme} isDaylight={project.palette === 'paper'} blur={project.customBackgroundBlur} dim={project.customBackgroundDim} durationLimit={project.customBackgroundDuration}/></div> : null}{project.background === 'light-tide' ? <div data-capture-background style={{ display: 'contents' }}><LightTideBackground currentTime={time} theme={theme} audioBands={audioBands} isDaylight={project.palette === 'paper'}/></div> : null}{customAurora ? <div data-capture-background style={{ display: 'contents' }}><StudioAuroraBackground mode={project.background === 'aurora-curtain' ? 'aurora-curtain' : 'aurora-nebula'} currentTime={time} audioBands={audioBands} theme={theme} isDaylight={project.palette === 'paper'}/></div> : null}<div data-capture-renderer className="absolute inset-0">{renderer}</div><SongIntro project={project} time={time} coverUrl={artwork.coverUrl}/></div></Suspense></Boundary>;
+  return <Boundary errorLabel={t('folia.loadFailed')} key={project.template}><Suspense fallback={<div className="folia-loading">{t('folia.loading')}</div>}><div className="relative h-full w-full overflow-hidden">{project.background === 'custom' ? <div data-capture-background style={{ display: 'contents' }}><CustomMediaBackground url={artwork.customBackgroundUrl} mimeType={project.customBackgroundMimeType} mediaType={project.customBackgroundType} currentTime={time} paused={paused} theme={theme} isDaylight={project.palette === 'paper'} blur={project.customBackgroundBlur} dim={project.customBackgroundDim} durationLimit={project.customBackgroundDuration}/></div> : null}{project.background === 'light-tide' ? <div data-capture-background style={{ display: 'contents' }}><LightTideBackground currentTime={time} theme={theme} audioBands={audioBands} isDaylight={project.palette === 'paper'}/></div> : null}{customAurora ? <div data-capture-background style={{ display: 'contents' }}><StudioAuroraBackground mode={project.background === 'aurora-curtain' ? 'aurora-curtain' : 'aurora-nebula'} currentTime={time} audioBands={audioBands} theme={theme} isDaylight={project.palette === 'paper'}/></div> : null}<div data-capture-renderer className="absolute inset-0">{renderer}{lyricsOnly && <LyricsReady/>}</div><SongIntro project={project} time={time} coverUrl={artwork.coverUrl}/></div></Suspense></Boundary>;
 }
 const root = createRoot(document.getElementById('folia-root')!);
 root.render(<FoliaHost/>);

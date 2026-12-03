@@ -8,6 +8,9 @@ node_modules/
 .env.*
 !/.env.example
 /.private/
+.dev.vars
+.dev.vars.*
+/.wrangler/
 
 # Generated verification and exported media
 test-results/

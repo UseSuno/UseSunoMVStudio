@@ -309,3 +309,46 @@ html[data-ui-theme="light"] .custom-bg-btn-primary{border-color:#b8c7b1;backgrou
 html[data-ui-theme="light"] .custom-bg-btn-primary:hover{border-color:#65844d;background:#e5eee0;color:#264415}
 html[data-ui-theme="light"] .custom-bg-btn-danger{border-color:#dfbaba;background:#fffcfc;color:#9e3d3d}
 html[data-ui-theme="light"] .custom-bg-btn-danger:hover{border-color:#c96363;background:#fce8e8;color:#7e1d1d}
+
+.header-promotion {
+  width: clamp(72px, 9.2vw, 150px);
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.header-promotion img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.modal.promotion-dialog { width: min(760px, calc(100vw - 24px)); max-height: 90dvh; overflow-y: auto; }
+.promotion-dialog video { display: block; width: 100%; max-height: 62dvh; background: #101210; }
+.promotion-player { position: relative; container-type: inline-size; }
+.promotion-lyrics {
+  position: absolute; inset-inline: 6%; bottom: clamp(54px, 10cqw, 72px);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.promotion-lyrics span {
+  box-sizing: border-box; max-width: 100%; padding: 5px clamp(14px, 3cqw, 22px);
+  border-radius: 6px; background: rgb(12 14 15 / 78%); color: white;
+  font-size: clamp(15px, 3cqw, 22px); line-height: 1.4; font-weight: 600;
+  text-align: center; white-space: pre-line; overflow-wrap: anywhere;
+}
+.promotion-dialog .promotion-details { margin: 12px 0 0; overflow-wrap: anywhere; }
+.promotion-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.promotion-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; max-width: 100%; padding: 9px 18px; border-radius: 7px;
+  overflow-wrap: anywhere; text-decoration: none;
+}
+.promotion-cta svg { flex-shrink: 0; }
+@media (max-width: 700px) {
+  .promotion-cta { width: 100%; }
+  .header-promotion { width: clamp(45px, 15vw, 90px); height: 32px; }
+}
+
+.promotion-animation {
+  position: absolute; inset: 18% 6% 52px; pointer-events: none;
+  filter: drop-shadow(0 1px 3px #000b);
+}
+.promotion-animation .folia-stage-host { background: transparent; }
+.promotion-animation iframe { pointer-events: none; }

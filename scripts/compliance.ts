@@ -4,8 +4,8 @@ import path from 'node:path';
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import type { Plugin } from 'vite';
 
-const rootFiles = new Set(['package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'index.html', 'folia.html', 'timestamp.html', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.gitattributes', '.env.example']);
-const publicFiles = new Set(['public/favicon.svg', 'public/privacy.html', 'public/licenses.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt', 'public/llms-full.txt']);
+const rootFiles = new Set(['package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'index.html', 'folia.html', 'timestamp.html', 'promotion-preview.html', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.gitattributes', '.env.example']);
+const publicFiles = new Set(['public/favicon.svg', 'public/privacy.html', 'public/licenses.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt', 'public/llms-full.txt', 'public/api/promotion.json']);
 const scriptFiles = new Set(['scripts/compliance.ts', 'scripts/vendor-folia.py', 'scripts/probe-video.mjs', 'scripts/folia-patches/series.json', 'scripts/folia-patches/README.md']);
 const blockedPart = /^(?:\.|node_modules$|dist$|uploads?$|user[-_]?(?:data|media)$|secrets?$|credentials?$|tmp$|qa(?:[-_.]|$))/i;
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -16,6 +16,7 @@ export function isSourcePath(file: string, upstreamAssets: ReadonlySet<string>):
   if (file.includes('\\') || file.startsWith('/') || file.split('/').some(part => blockedPart.test(part))) return false;
   return rootFiles.has(file) || publicFiles.has(file) || scriptFiles.has(file)
     || /^src\/.*\.(?:ts|tsx|css|js|mjs)$/.test(file)
+    || file === 'functions/api/promotion.json.ts'
     || file === 'src/vendor/folia/MANIFEST.json'
     || /^tests\/[\w-]+\.test\.ts$/.test(file)
     || /^scripts\/folia-patches\/[\w-]+\.patch$/.test(file)
@@ -37,7 +38,7 @@ async function walk(root: string, relative: string): Promise<string[]> {
 export async function collectSourceFiles(root: string): Promise<Record<string, Uint8Array>> {
   const manifest = JSON.parse(await readFile(path.join(root, 'src/vendor/folia/MANIFEST.json'), 'utf8')) as { files: { path: string }[] };
   const assets = new Set(manifest.files.filter(file => /\.(?:png|jpg|jpeg|webp|svg|md)$/.test(file.path)).map(file => `src/vendor/folia/${file.path}`));
-  const paths = new Set([...rootFiles, ...(await Promise.all(['src', 'tests', 'scripts', 'public'].map(dir => walk(root, dir)))).flat()]);
+  const paths = new Set([...rootFiles, ...(await Promise.all(['src', 'tests', 'scripts', 'public', 'functions'].map(dir => walk(root, dir)))).flat()]);
   const files: Record<string, Uint8Array> = {};
   for (const file of [...paths].sort()) {
     if (!isSourcePath(file, assets)) continue;

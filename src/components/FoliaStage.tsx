@@ -4,7 +4,7 @@ import type { PlaybackClock } from '../audio/clock';
 import { sampleAudioAnalysis, type AudioAnalysis } from '../audio/analysis';
 import { useTranslation } from 'react-i18next';
 // Keep source renderers isolated from the editor's CSS and physical viewport dimensions.
-export function FoliaStage({ project, audioAnalysis, clock, fontBlob, coverBlob, monetPortraitBlob, customBackgroundBlob }: { project: Project; audioAnalysis: AudioAnalysis; clock: PlaybackClock; fontBlob: Blob | null; coverBlob: Blob | null; monetPortraitBlob: Blob | null; customBackgroundBlob: Blob | null }) {
+export function FoliaStage({ project, audioAnalysis, clock, fontBlob, coverBlob, monetPortraitBlob, customBackgroundBlob, onLyricsReady }: { onLyricsReady?: (ready: boolean) => void; project: Project; audioAnalysis: AudioAnalysis; clock: Pick<PlaybackClock, 'seek' | 'tick' | 'playing' | 'exporting'>; fontBlob: Blob | null; coverBlob: Blob | null; monetPortraitBlob: Blob | null; customBackgroundBlob: Blob | null }) {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null), ready = useRef(false);
   const latest = useRef({ project, audioAnalysis }); latest.current = { project, audioAnalysis };
@@ -40,11 +40,13 @@ export function FoliaStage({ project, audioAnalysis, clock, fontBlob, coverBlob,
   useEffect(() => {
     const listener = (e: MessageEvent) => { if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       if (e.data?.type === 'verse:ready') { ready.current = true; if (frame.current) delete frame.current.dataset.exportReloading; frame.current?.contentWindow?.postMessage({ type: 'verse:project', project: latest.current.project }, location.origin); frame.current?.contentWindow?.postMessage({ type: 'verse:artwork', ...artwork }, location.origin); if (fontBlob && latest.current.project.font === 'local') void fontBlob.arrayBuffer().then(buffer => frame.current?.contentWindow?.postMessage({ type: 'verse:font', family: latest.current.project.customFontName || 'Verse Local Font', buffer }, location.origin, [buffer])); }
+      if (e.data?.type === 'verse:lyrics-ready') onLyricsReady?.(true);
+      if (e.data?.type === 'verse:lyrics-failed') onLyricsReady?.(false);
       if (e.data?.type === 'verse:seek' && Number.isFinite(e.data.time)) clock.seek(e.data.time);
     };
     window.addEventListener('message', listener); let id = 0;
     const tick = () => { const { audioAnalysis } = latest.current, t = clock.tick(); if (ready.current && !clock.exporting) frame.current?.contentWindow?.postMessage({ type: 'verse:tick', time: t, playing: clock.playing, audio: sampleAudioAnalysis(audioAnalysis, t) }, location.origin); id = requestAnimationFrame(tick); }; tick();
     return () => { cancelAnimationFrame(id); window.removeEventListener('message', listener); };
-  }, [clock, fontBlob, artwork]);
-  return <div className="folia-stage-host" ref={host}><iframe ref={frame} src="/folia.html" title={t('folia.frameTitle')} className="folia-stage-frame" style={{ width: w, height: h }} /></div>;
+  }, [clock, fontBlob, artwork, onLyricsReady]);
+  return <div className="folia-stage-host" ref={host}><iframe ref={frame} src={onLyricsReady ? '/folia.html?lyrics-only' : '/folia.html'} tabIndex={onLyricsReady ? -1 : undefined} title={t('folia.frameTitle')} className="folia-stage-frame" style={{ width: w, height: h }} /></div>;
 }

@@ -15,7 +15,7 @@ async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'verse-compliance-test-'));
   temporary.push(root);
   const put = async (name: string, text = name) => { await mkdir(path.dirname(path.join(root, name)), { recursive: true }); await writeFile(path.join(root, name), text); };
-  for (const name of ['tsconfig.json', 'vite.config.ts', 'index.html', 'folia.html', 'timestamp.html', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.gitattributes', '.env.example', 'src/App.tsx', 'tests/example.test.ts', 'scripts/compliance.ts', 'public/privacy.html', 'public/licenses.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt', 'public/llms-full.txt']) await put(name);
+  for (const name of ['tsconfig.json', 'vite.config.ts', 'index.html', 'folia.html', 'timestamp.html', 'promotion-preview.html', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore', '.gitattributes', '.env.example', 'src/App.tsx', 'tests/example.test.ts', 'scripts/compliance.ts', 'public/privacy.html', 'public/licenses.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt', 'public/llms-full.txt', 'public/api/promotion.json', 'functions/api/promotion.json.ts']) await put(name);
   await put('package.json', '{"name":"example"}');
   await put('package-lock.json', '{"packages":{}}');
   const assets = ['components/visualizer/cappella/avatar/README.md', 'components/visualizer/cappella/emo/README.md', 'components/visualizer/cappella/avatar/example.png'];
@@ -29,6 +29,8 @@ it('archives code and declared upstream assets while excluding credentials, medi
   const excluded = ['.env', '.env.local', '.env.production', '.private/analytics.js', '.git/config', 'node_modules/private/package.json', 'dist/index.html', 'src/qa-session.ts', 'src/secrets/key.ts', 'src/uploads/song.mp3', 'src/user-project.json', 'public/private-cover.png', 'public/qa-session.html', 'qa-session.html'];
   for (const name of excluded) await put(name, 'PRIVATE TEST DATA');
   const files = await collectSourceFiles(root);
+  expect(files['functions/api/promotion.json.ts']).toBeDefined();
+  expect(files['public/api/promotion.json']).toBeDefined();
   expect(files['src/App.tsx']).toBeDefined();
   expect(files['.env.example']).toBeDefined();
   expect(files['.gitattributes']).toBeDefined();

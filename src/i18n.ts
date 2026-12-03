@@ -1006,6 +1006,20 @@ for (const values of [en, zhCN, zhTW, ...Object.values(localizations)]) values['
 
 
 
+const promotionCopy = {
+  en: ['Promoted project', 'The video could not be played.', 'The timed lyrics could not be loaded.', 'Visit project'],
+  id: ['Proyek promosi', 'Video tidak dapat diputar.', 'Lirik tersinkron tidak dapat dimuat.', 'Kunjungi proyek'],
+  hi: ['प्रचारित प्रोजेक्ट', 'वीडियो चल नहीं सका।', 'समयबद्ध गीत के बोल लोड नहीं हो सके।', 'प्रोजेक्ट देखें'],
+  'pt-BR': ['Projeto promovido', 'Não foi possível reproduzir o vídeo.', 'Não foi possível carregar a letra sincronizada.', 'Visitar projeto'],
+  fil: ['Itinatampok na proyekto', 'Hindi ma-play ang video.', 'Hindi ma-load ang naka-sync na lyrics.', 'Bisitahin ang proyekto'],
+  de: ['Beworbenes Projekt', 'Das Video konnte nicht abgespielt werden.', 'Der synchronisierte Liedtext konnte nicht geladen werden.', 'Projekt besuchen'],
+  ur: ['تشہیر کردہ پروجیکٹ', 'ویڈیو چلائی نہیں جا سکی۔', 'وقت کے مطابق بول لوڈ نہیں ہو سکے۔', 'پروجیکٹ دیکھیں'],
+  ru: ['Реклама проекта', 'Не удалось воспроизвести видео.', 'Не удалось загрузить синхронизированный текст песни.', 'Перейти к проекту'],
+  vi: ['Dự án được quảng bá', 'Không thể phát video.', 'Không thể tải lời bài hát đồng bộ.', 'Xem dự án'],
+  'zh-CN': ['推广项目', '视频暂时无法播放。', '同步歌词暂时无法加载。', '访问项目'],
+  'zh-TW': ['推廣專案', '影片暫時無法播放。', '同步歌詞暫時無法載入。', '前往專案'],
+};
+
 const repositoryCopy: Record<string, [string, string]> = {
   "en": [
     "GitHub repository",
@@ -1056,6 +1070,9 @@ const repositoryCopy: Record<string, [string, string]> = {
 const resources: Record<string, { translation: Record<string, string> }> = { en:{translation:en},'zh-CN':{translation:{...en,...zhCN}},'zh-TW':{translation:{...en,...zhTW}} };
 for (const [locale, values] of Object.entries(localizations)) resources[locale] = { translation: { ...en, ...values } };
 for (const [locale, copy] of Object.entries(captureCopy)) Object.assign(resources[locale].translation, captureTranslations(copy));
+for (const [locale, [label, videoError, lyricsError, visit]] of Object.entries(promotionCopy)) {
+  Object.assign(resources[locale].translation, { 'promotion.label': label, 'promotion.videoError': videoError, 'promotion.lyricsError': lyricsError, 'promotion.visit': visit });
+}
 for (const [locale, [label, after]] of Object.entries(repositoryCopy)) Object.assign(resources[locale].translation, { 'about.sourceRepository': label, 'about.licenseAfter': after });
 for (const [locale, [title, unknown, note]] of Object.entries(estimateCopy)) Object.assign(resources[locale].translation, { 'export.estimateTitle': title, 'export.estimateUnknown': unknown, 'export.estimateNote': note });
 for (const [locale, [label, note]] of Object.entries(textCacheCopy)) Object.assign(resources[locale].translation, { 'export.textCache': label, 'export.textCacheNote': note });
